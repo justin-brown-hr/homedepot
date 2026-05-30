@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Home Depot FBT Scraper</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-inner">
+        <h1>Home Depot FBT Scraper</h1>
+        <p class="subtitle">Frequently Bought Together → CSV (real Chrome)</p>
+        <div id="chromeStatus" class="status-pill">Checking…</div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Reference test from detail.md -->
+      <section class="card" id="referenceSection">
+        <div class="card-head">
+          <h2>Reference test — <code>detail.md</code></h2>
+          <span class="badge">Expected output</span>
+        </div>
+        <p class="hint">
+          Sample product and five FBT URLs from the job spec (zip
+          <strong id="refZip">40511</strong>).
+        </p>
+        <div class="url-block">
+          <label>Sample product URL</label>
+          <div class="url-row">
+            <a id="refProductLink" href="#" target="_blank" rel="noopener"></a>
+            <button type="button" class="btn ghost btn-copy" data-copy-target="refProductLink">Copy</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="expectedTable">
+            <thead>
+              <tr>
+                <th>Column</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <ul class="notes" id="specNotes"></ul>
+      </section>
+
+      <!-- Live test -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Run live test</h2>
+          <span class="badge badge-live">Chrome scrape</span>
+        </div>
+        <p class="hint">
+          Scrapes the same sample URL in your real Chrome, then compares item IDs to
+          the expected list above.
+        </p>
+        <div class="actions">
+          <button type="button" class="btn primary" id="runTestBtn">
+            Run detail.md test scrape
+          </button>
+        </div>
+        <div id="testProgress" class="progress hidden">
+          <div class="spinner"></div>
+          <span>Scraping in Chrome… this can take 30–60 seconds.</span>
+        </div>
+        <div id="testResult" class="result hidden"></div>
+        <div id="compareSection" class="hidden">
+          <h3>Expected vs actual</h3>
+          <div class="table-wrap">
+            <table class="data-table" id="compareTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Expected item ID</th>
+                  <th>Actual item ID</th>
+                  <th>Match</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <h3>CSV preview</h3>
+          <pre class="csv-preview" id="csvPreview"></pre>
+          <button type="button" class="btn ghost" id="downloadCsvBtn">Download CSV</button>
+        </div>
+      </section>
+
+      <!-- Batch from URL list -->
+      <section class="card" id="batchSection">
+        <div class="card-head">
+          <h2>Batch scrape from file</h2>
+          <span class="badge badge-live">1.txt</span>
+        </div>
+        <p class="hint">
+          Run on two machines: split <code>1.txt</code> into part 1 and part 2, then
+          scrape each part here (or <code>npm run batch:1</code> / <code>batch:2</code>).
+        </p>
+        <div class="form batch-form">
+          <label>
+            URL list
+            <select id="batchListFile">
+              <option value="1-part1.txt">Part 1 — machine 1</option>
+              <option value="1-part2.txt">Part 2 — machine 2</option>
+              <option value="1.txt">All (1.txt)</option>
+            </select>
+          </label>
+          <label>
+            Zip code
+            <input type="text" id="batchZip" value="40511" maxlength="10" />
+          </label>
+          <div class="actions">
+            <button type="button" class="btn primary" id="batchStartBtn">
+              Start batch scrape
+            </button>
+            <button type="button" class="btn ghost hidden" id="batchDownloadBtn">
+              Download CSV
+            </button>
+          </div>
+        </div>
+        <p class="hint" id="batchListCounts"></p>
+        <div id="batchProgressWrap" class="batch-progress-wrap hidden">
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="batchProgressBar" style="width: 0%"></div>
+          </div>
+          <div class="progress-stats">
+            <span id="batchProgressLabel">0 / 0</span>
+            <span id="batchProgressPct">0%</span>
+          </div>
+          <p class="hint batch-current-url" id="batchCurrentUrl"></p>
+          <p class="hint" id="batchStatsLine"></p>
+        </div>
+        <div id="batchResult" class="result hidden"></div>
+        <ul id="batchErrors" class="batch-errors hidden"></ul>
+      </section>
+
+      <!-- Custom scrape -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Scrape any product</h2>
+        </div>
+        <form id="scrapeForm" class="form">
+          <label>
+            Product URL
+            <input
+              type="url"
+              id="customUrl"
+              placeholder="https://www.homedepot.com/p/..."
+              required
+            />
+          </label>
+          <label>
+            Zip code
+            <input type="text" id="customZip" value="40511" maxlength="10" />
+          </label>
+          <button type="submit" class="btn primary">Scrape FBT links</button>
+        </form>
+        <div id="customProgress" class="progress hidden">
+          <div class="spinner"></div>
+          <span>Scraping…</span>
+        </div>
+        <div id="customResult" class="result hidden"></div>
+      </section>
+
+      <!-- Setup help -->
+      <section class="card card-muted">
+        <h2>Setup — same Chrome only (no second browser)</h2>
+        <ol class="setup-steps">
+          <li><strong>Quit Chrome completely</strong> (all windows).</li>
+          <li>Turn on Astrill (US).</li>
+          <li>
+            Restart <strong>your normal Chrome</strong> with remote debugging (same profile):
+            <pre class="code-block" id="chromeCmd"></pre>
+            <p class="hint">
+              Or: <code>npm run chrome:sync-profile</code> once, then
+              <code>npm run chrome:restart</code> — uses
+              <code>~/.config/google-chrome-cdp</code> (copy of your profile; required for port 9222).
+            </p>
+          </li>
+          <li>In that Chrome, open a Home Depot <strong>product page</strong> and confirm it loads.</li>
+          <li>
+            Start UI:
+            <pre class="code-block">npm run ui</pre>
+          </li>
+          <li>Click <strong>Run detail.md test scrape</strong> — it uses the tab you already have open.</li>
+        </ol>
+      </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

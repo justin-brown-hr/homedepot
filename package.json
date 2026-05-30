@@ -1,0 +1,27 @@
+{
+  "name": "homedepot-fbt-scraper",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test.js",
+    "test:expected": "node test.js --compare-only",
+    "scrape": "node test.js",
+    "ui": "node server.js",
+    "ui:stop": "sh -c 'kill $(lsof -t -i:3847) 2>/dev/null && echo Stopped UI on 3847 || echo Nothing listening on 3847'",
+    "chrome:help": "node scripts/print-chrome-command.js",
+    "chrome:sync-profile": "bash scripts/sync-chrome-profile.sh",
+    "chrome:start": "bash scripts/start-chrome.sh",
+    "chrome:restart": "bash scripts/restart-chrome.sh",
+    "chrome:stop": "bash scripts/stop-chrome.sh",
+    "chrome:check": "bash scripts/check-chrome.sh",
+    "split:urls": "node scripts/split-urls.js",
+    "batch": "node scripts/batch-scrape.js",
+    "batch:1": "node scripts/batch-scrape.js --file 1-part1.txt",
+    "batch:2": "node scripts/batch-scrape.js --file 1-part2.txt"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "playwright": "^1.50.0"
+  }
+}

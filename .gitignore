@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Scrape output
+output/
+*.csv
+
+# Chrome remote-debug (local only)
+.chrome-debug.pid
+.chrome-debug.log
+
+# Secrets (proxy credentials)
+proxies.txt
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Optional: regenerate with npm run split:urls
+# 1-part1.txt
+# 1-part2.txt
