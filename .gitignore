@@ -27,5 +27,5 @@ Thumbs.db
 npm-debug.log*
 
 # Optional: regenerate with npm run split:urls
-# 1-part1.txt
-# 1-part2.txt
+1-part1.txt
+1-part2.txt
